@@ -59,6 +59,13 @@ with st.sidebar:
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
+# Top bar actions
+col1, col2 = st.columns([8, 1])
+with col2:
+    if st.button("🗑️ Clear Chat"):
+        st.session_state.messages = []
+        st.rerun()
+
 # Display chat history
 for message in st.session_state.messages:
     with st.chat_message(message["role"]):
@@ -74,11 +81,12 @@ if prompt := st.chat_input("Ask a question about your document..."):
     # Generate AI response
     with st.chat_message("assistant"):
         if "vector_store" in st.session_state:
-            with st.spinner("Thinking..."):
+            with st.spinner("🧠 Scanning documents..."):
                 chain = build_rag_chain(st.session_state.vector_store, use_openai=use_openai)
                 response = chain.invoke({"question": prompt})
                 answer = response["answer"]
                 st.markdown(answer)
                 st.session_state.messages.append({"role": "assistant", "content": answer})
         else:
-            st.warning("Please upload and process a document in the sidebar first.")
+            st.warning("⚠️ Please upload and process a document in the sidebar first.")
+
